@@ -1,0 +1,691 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Skill Exchange Platform</title>
+  <style>
+    :root {
+      --bg: #fdfaf5;
+      --surface: #ffffff;
+      --surface-warm: #f6efe4;
+      --text: #1f2421;
+      --muted: #5c6660;
+      --primary: #d96b43;
+      --primary-hover: #c35832;
+      --secondary: #2e6f65;
+      --secondary-soft: #e6f2ef;
+      --amber-soft: #fdf0e2;
+      --border: #e6ddd0;
+      --danger: #c0392b;
+      --radius: 16px;
+      --shadow: 0 10px 30px rgba(31, 36, 33, 0.06);
+    }
+    [data-theme="dark"] {
+      --bg: #141816;
+      --surface: #1d2320;
+      --surface-warm: #272f2b;
+      --text: #f3efe8;
+      --muted: #a6b0aa;
+      --primary: #e8835e;
+      --primary-hover: #d96b43;
+      --secondary: #4ea395;
+      --secondary-soft: #1f3733;
+      --amber-soft: #372820;
+      --border: #2f3834;
+      --danger: #e57368;
+      --shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    .container { max-width: 1100px; margin: 0 auto; padding: 0 20px; width: 100%; }
+    .navbar {
+      position: sticky; top: 0; z-index: 20;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-inner {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 12px; min-height: 68px; flex-wrap: wrap; padding: 10px 0;
+    }
+    .brand {
+      display: flex; align-items: center; gap: 10px;
+      font-weight: 700; font-size: 1.1rem; background: none; border: none;
+      cursor: pointer; color: var(--text); padding: 0;
+    }
+    .brand-mark {
+      width: 34px; height: 34px; border-radius: 10px;
+      background: linear-gradient(135deg, var(--primary), #f0a15e);
+      color: #fff; display: grid; place-items: center; font-weight: 800;
+    }
+    .nav-links { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center;
+      padding: 9px 16px; border-radius: 999px; border: 1px solid transparent;
+      font-family: inherit; font-weight: 600; font-size: 0.88rem; cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-hover); transform: translateY(-1px); }
+    .btn-secondary { background: var(--secondary); color: #fff; }
+    .btn-outline { background: var(--surface); border-color: var(--border); color: var(--text); }
+    .btn-outline:hover { background: var(--surface-warm); }
+    .btn-danger { background: transparent; border-color: #e6c4bf; color: var(--danger); }
+    .nav-tab {
+      padding: 8px 14px; border-radius: 999px; border: none; background: transparent;
+      font-weight: 600; font-size: 0.88rem; color: var(--muted); cursor: pointer;
+    }
+    .nav-tab.active { background: var(--surface-warm); color: var(--text); }
+    .hero-card {
+      background: linear-gradient(135deg, var(--amber-soft) 0%, var(--secondary-soft) 100%);
+      border: 1px solid var(--border); border-radius: 24px;
+      padding: 32px; box-shadow: var(--shadow); margin: 24px 0;
+      display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 24px; align-items: center;
+    }
+    .hero-art {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 18px; padding: 14px; display: grid; place-items: center;
+    }
+    .skill-thumb {
+      width: 100%; height: 112px; border-radius: 12px; overflow: hidden;
+      border: 1px solid var(--border); display: grid; place-items: center;
+    }
+    .avatar-dot {
+      width: 34px; height: 34px; border-radius: 999px;
+      background: linear-gradient(135deg, var(--primary), #f0a15e);
+      color: #fff; font-weight: 700; font-size: 0.85rem;
+      display: inline-grid; place-items: center; object-fit: cover; flex-shrink: 0;
+    }
+    .badge {
+      display: inline-block; font-size: 0.76rem; font-weight: 600;
+      padding: 4px 10px; border-radius: 999px; background: var(--surface-warm); color: var(--text);
+    }
+    .badge-amber { background: var(--amber-soft); color: var(--primary); }
+    .badge-teal { background: var(--secondary-soft); color: var(--secondary); }
+    .grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(275px, 1fr)); gap: 18px;
+    }
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 18px; box-shadow: var(--shadow);
+      display: flex; flex-direction: column; gap: 10px;
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+    .card:hover { transform: translateY(-3px); }
+    .filter-bar { display: flex; gap: 10px; flex-wrap: wrap; margin: 18px 0; }
+    .input, .select, .textarea {
+      font-family: inherit; font-size: 0.92rem; padding: 10px 13px;
+      border-radius: 12px; border: 1px solid var(--border);
+      background: var(--surface); color: var(--text); width: 100%;
+    }
+    .filter-bar .input { flex: 1 1 220px; }
+    .filter-bar .select { flex: 0 1 165px; }
+    .muted { color: var(--muted); }
+    .toast {
+      margin-top: 16px; padding: 12px 16px; border-radius: 12px;
+      background: var(--secondary-soft); color: var(--secondary);
+      border: 1px solid var(--border); font-weight: 600; font-size: 0.9rem;
+    }
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.5);
+      display: grid; place-items: center; padding: 16px; z-index: 50;
+    }
+    .hidden { display: none !important; }
+    .modal-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 20px; padding: 24px; max-width: 450px; width: 100%;
+    }
+    .chat-layout { display: grid; grid-template-columns: 300px 1fr; gap: 18px; }
+    .chat-bubble { padding: 10px 14px; border-radius: 14px; max-width: 80%; font-size: 0.9rem; }
+    .chat-mine { background: var(--secondary); color: #fff; align-self: flex-end; }
+    .chat-theirs { background: var(--surface-warm); align-self: flex-start; }
+    footer {
+      margin-top: auto; border-top: 1px solid var(--border);
+      background: var(--surface); padding: 26px 0;
+    }
+    @media (max-width: 760px) {
+      .chat-layout { grid-template-columns: 1fr; }
+      .hero-card { padding: 22px; grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="navbar">
+    <div class="container nav-inner">
+      <button class="brand" onclick="navigate(state.user ? 'dashboard' : 'public')">
+        <span class="brand-mark">S</span>
+        <span>Skill Exchange Platform</span>
+      </button>
+      <nav id="nav-links" class="nav-links"></nav>
+    </div>
+  </header>
+
+  <main id="app" class="container" style="flex:1;padding-bottom:56px;"></main>
+
+  <footer>
+    <div class="container" style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:14px;">
+      <div>
+        <strong>Skill Exchange Platform</strong>
+        <div class="muted" style="font-size:0.84rem;">Share what you know. Learn something new with hope.</div>
+      </div>
+      <div class="muted" style="font-size:0.82rem;">© 2026 Skill Exchange Platform · Built for peer learning</div>
+    </div>
+  </footer>
+
+  <!-- Login / Sign Up Modal -->
+  <div id="auth-modal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <span class="badge badge-amber">Verified Member Access</span>
+        <button class="btn btn-outline" style="padding:5px 12px;font-size:0.8rem;" onclick="closeAuth()">Close</button>
+      </div>
+      <h2 id="auth-heading" style="margin:0 0 6px;">Welcome back, learner</h2>
+      <p class="muted" style="margin:0 0 14px;font-size:0.9rem;">Sign up or log in to manage your profile, match with partners, and exchange skills.</p>
+      <div style="display:flex;gap:8px;margin-bottom:14px;">
+        <button id="btn-mode-login" class="btn btn-primary" style="flex:1;" onclick="setAuthMode('login')">Log In</button>
+        <button id="btn-mode-reg" class="btn btn-outline" style="flex:1;" onclick="setAuthMode('register')">Sign Up</button>
+      </div>
+      <form onsubmit="submitAuth(event)" style="display:flex;flex-direction:column;gap:10px;">
+        <input id="auth-name" class="input hidden" type="text" placeholder="Full Name" />
+        <input id="auth-dept" class="input hidden" type="text" placeholder="Department / Field (e.g., Computer Science)" />
+        <input id="auth-email" class="input" type="email" required placeholder="Email address" />
+        <input id="auth-pass" class="input" type="password" required minlength="6" placeholder="Password (min 6 chars)" />
+        <input id="auth-code" class="input hidden" type="text" value="VERIFY-2026" placeholder="Verification code" />
+        <button id="auth-submit" type="submit" class="btn btn-primary">Log In</button>
+      </form>
+      <div style="text-align:center;margin:10px 0;font-size:0.85rem;" class="muted">or</div>
+      <button type="button" class="btn btn-outline" style="width:100%;" onclick="googleLogin()">Continue with Google</button>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'sep_app_state_v2';
+    const DEFAULT_STATE = {
+      theme: 'light',
+      user: null,
+      view: 'public',
+      q: '',
+      cat: 'All',
+      lvl: 'All',
+      pq: '',
+      pCat: 'All',
+      pLvl: 'All',
+      activeReqId: 'r1',
+      editingSkillId: null,
+      skills: [
+        { id: 's1', owner: 'Maya Lin', dept: 'Product Design', title: 'UI Design & Figma Basics', category: 'Design', level: 'Beginner', format: 'Online', desc: 'Learn layout fundamentals, color harmony, and interactive prototyping.', rating: 5.0 },
+        { id: 's2', owner: 'Arjun Patel', dept: 'Computer Science', title: 'JavaScript & React Foundations', category: 'Technology', level: 'Intermediate', format: 'Online', desc: 'Build interactive web apps with clean components and state.', rating: 4.8 },
+        { id: 's3', owner: 'Sofia Alvarez', dept: 'Arts & Humanities', title: 'Conversational Spanish', category: 'Languages', level: 'Beginner', format: 'Online', desc: 'Practice everyday Spanish through friendly 30-minute conversations.', rating: 4.9 },
+        { id: 's4', owner: 'Sofia Alvarez', dept: 'Arts & Humanities', title: 'Acoustic Guitar Chords', category: 'Music', level: 'Beginner', format: 'Both', desc: 'Master your first 6 chords and strum along with confidence.', rating: 5.0 },
+        { id: 's5', owner: 'Noah Kim', dept: 'Data Analytics', title: 'Python Everyday Automation', category: 'Technology', level: 'Advanced', format: 'Online', desc: 'Automate spreadsheets and daily tasks using clear Python.', rating: 4.7 }
+      ],
+      mySkills: [],
+      wantedSkills: ['UI Design & Figma Basics', 'Acoustic Guitar Chords'],
+      requests: [
+        {
+          id: 'r1', partner: 'Maya Lin', contact: '@mayalin.design', skill: 'UI Design & Figma Basics',
+          status: 'accepted', direction: 'incoming', iShared: false, partnerShared: true,
+          messages: [{ mine: false, sender: 'Maya Lin', text: 'Welcome! Ready for a 30-minute Figma intro this weekend?' }],
+          review: null
+        },
+        {
+          id: 'r2', partner: 'Sofia Alvarez', contact: '@sofia.strums', skill: 'Conversational Spanish',
+          status: 'pending', direction: 'incoming', iShared: false, partnerShared: false, messages: [], review: null
+        }
+      ],
+      reviews: [
+        { partner: 'Maya Lin', from: 'Arjun Patel', rating: 5, comment: 'Clear and encouraging mentor!' }
+      ]
+    };
+
+    function loadState() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) return { ...DEFAULT_STATE, ...JSON.parse(saved), toast: '' };
+      } catch {}
+      return { ...DEFAULT_STATE, toast: '' };
+    }
+
+    const state = loadState();
+    let authMode = 'login';
+
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+    }
+
+    function applyTheme() {
+      document.documentElement.setAttribute('data-theme', state.theme || 'light');
+    }
+
+    function toggleTheme() {
+      state.theme = state.theme === 'light' ? 'dark' : 'light';
+      applyTheme();
+      saveState();
+      render();
+    }
+
+    function notify(msg) {
+      state.toast = msg;
+      saveState();
+      render();
+      setTimeout(() => { if (state.toast === msg) { state.toast = ''; render(); } }, 3500);
+    }
+
+    function navigate(v) {
+      if (['dashboard', 'partners', 'my-skills', 'messages'].includes(v) && !state.user) {
+        openAuth('login');
+        return;
+      }
+      state.view = v;
+      saveState();
+      render();
+    }
+
+    function openAuth(mode) { setAuthMode(mode); document.getElementById('auth-modal').classList.remove('hidden'); }
+    function closeAuth() { document.getElementById('auth-modal').classList.add('hidden'); }
+
+    function setAuthMode(mode) {
+      authMode = mode;
+      document.getElementById('auth-name').classList.toggle('hidden', mode !== 'register');
+      document.getElementById('auth-dept').classList.toggle('hidden', mode !== 'register');
+      document.getElementById('auth-code').classList.toggle('hidden', mode !== 'verify');
+      document.getElementById('auth-heading').textContent =
+        mode === 'verify' ? 'Verify your email' : mode === 'register' ? 'Create Your Account' : 'Welcome back, learner';
+      document.getElementById('auth-submit').textContent =
+        mode === 'verify' ? 'Verify & Enter' : mode === 'register' ? 'Sign Up & Verify' : 'Log In';
+      document.getElementById('btn-mode-login').className = mode === 'login' ? 'btn btn-primary' : 'btn btn-outline';
+      document.getElementById('btn-mode-reg').className = mode === 'register' ? 'btn btn-primary' : 'btn btn-outline';
+    }
+
+    function submitAuth(e) {
+      e.preventDefault();
+      if (authMode === 'register') { setAuthMode('verify'); return; }
+      const name = document.getElementById('auth-name').value.trim() || 'Priya Sharma';
+      const dept = document.getElementById('auth-dept').value.trim() || 'Computer Science';
+      const email = document.getElementById('auth-email').value.trim() || 'priya@example.com';
+      state.user = { name, email, department: dept, photoUrl: '', interests: ['Design', 'Music'] };
+      closeAuth();
+      state.view = 'dashboard';
+      notify('Logged in and verified! Welcome to Skill Exchange Platform.');
+    }
+
+    function googleLogin() {
+      state.user = { name: 'Alex Rivera', email: 'alex.learner@gmail.com', department: 'Product Design', photoUrl: '', interests: ['UI/UX', 'Guitar'] };
+      closeAuth();
+      state.view = 'dashboard';
+      notify('Signed in with Google!');
+    }
+
+    function logout() {
+      state.user = null;
+      state.view = 'public';
+      notify('You have been logged out safely.');
+    }
+
+    const HERO_SVG = `
+      <svg viewBox="0 0 360 210" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+        <rect width="360" height="210" rx="16" fill="#fdf0e2"/>
+        <circle cx="72" cy="52" r="26" fill="#f6c79c" opacity="0.65"/>
+        <circle cx="294" cy="162" r="34" fill="#9fd3c7" opacity="0.55"/>
+        <rect x="28" y="84" width="92" height="92" rx="14" fill="#fff" stroke="#e6ddd0"/>
+        <circle cx="74" cy="120" r="18" fill="#fdf0e2"/>
+        <circle cx="68" cy="128" r="6" fill="#d96b43"/>
+        <path d="M68 128 L84 108" stroke="#d96b43" stroke-width="3" stroke-linecap="round"/>
+        <text x="74" y="160" text-anchor="middle" font-size="11" font-weight="700" fill="#1f2421">Music</text>
+        <rect x="134" y="38" width="94" height="104" rx="14" fill="#fff" stroke="#e6ddd0"/>
+        <rect x="150" y="56" width="62" height="38" rx="6" fill="#2e6f65"/>
+        <rect x="157" y="65" width="28" height="5" rx="2" fill="#9fd3c7"/>
+        <rect x="145" y="98" width="72" height="5" rx="2.5" fill="#d96b43"/>
+        <text x="181" y="126" text-anchor="middle" font-size="11" font-weight="700" fill="#1f2421">Code & Design</text>
+        <rect x="242" y="82" width="90" height="92" rx="14" fill="#fff" stroke="#e6ddd0"/>
+        <circle cx="287" cy="118" r="18" fill="#e6f2ef"/>
+        <circle cx="281" cy="114" r="4.5" fill="#d96b43"/>
+        <circle cx="293" cy="114" r="4.5" fill="#f0a15e"/>
+        <circle cx="287" cy="124" r="4.5" fill="#2e6f65"/>
+        <text x="287" y="158" text-anchor="middle" font-size="11" font-weight="700" fill="#1f2421">Arts</text>
+      </svg>`;
+
+    function getThumb(category) {
+      const colors = { Design: '#fdf0e2', Technology: '#e6f2ef', Languages: '#f3eefc', Music: '#fef2e8' };
+      return `<div class="skill-thumb" style="background:${colors[category] || '#fdf0e2'};color:#1f2421;font-weight:700;font-size:0.9rem;">${category}</div>`;
+    }
+
+    function getMatches() {
+      const wanted = state.wantedSkills.map((w) => w.toLowerCase());
+      return state.skills.filter((s) => wanted.some((w) => s.title.toLowerCase().includes(w) || w.includes(s.title.toLowerCase())));
+    }
+
+    function renderNav() {
+      const el = document.getElementById('nav-links');
+      const themeBtn = `<button class="btn btn-outline" style="padding:7px 12px;font-size:0.82rem;" onclick="toggleTheme()">${state.theme === 'light' ? 'Dark' : 'Light'}</button>`;
+      if (!state.user) {
+        el.innerHTML = `
+          <button class="nav-tab ${state.view === 'public' ? 'active' : ''}" onclick="navigate('public')">Explore Skills</button>
+          ${themeBtn}
+          <button class="btn btn-primary" onclick="openAuth('login')">Log In / Sign Up</button>
+        `;
+      } else {
+        el.innerHTML = `
+          <button class="nav-tab ${state.view === 'dashboard' ? 'active' : ''}" onclick="navigate('dashboard')">Dashboard</button>
+          <button class="nav-tab ${state.view === 'partners' ? 'active' : ''}" onclick="navigate('partners')">Explore & Match</button>
+          <button class="nav-tab ${state.view === 'my-skills' ? 'active' : ''}" onclick="navigate('my-skills')">Profile & Skills</button>
+          <button class="nav-tab ${state.view === 'messages' ? 'active' : ''}" onclick="navigate('messages')">Messages</button>
+          ${themeBtn}
+          <span class="badge badge-teal">Hi, ${state.user.name.split(' ')[0]}</span>
+          <button class="btn btn-danger" onclick="logout()">Logout</button>
+        `;
+      }
+    }
+
+    function renderPublic() {
+      const cats = ['All', ...new Set(state.skills.map((s) => s.category))];
+      const list = state.skills.filter((s) =>
+        (!state.q || s.title.toLowerCase().includes(state.q.toLowerCase()) || s.desc.toLowerCase().includes(state.q.toLowerCase())) &&
+        (state.cat === 'All' || s.category === state.cat) &&
+        (state.lvl === 'All' || s.level === state.lvl)
+      );
+      return `
+        <section class="hero-card">
+          <div>
+            <span class="badge badge-amber">Every skill shared sparks someone else's breakthrough</span>
+            <h1 style="margin:10px 0;">Share what you know. Learn something new with hope.</h1>
+            <p class="muted">Explore community skills before signing in. Private contact info stays protected until you log in and connect.</p>
+            <button class="btn btn-primary" onclick="${state.user ? "navigate('dashboard')" : "openAuth('login')"}">
+              ${state.user ? 'Go to Dashboard' : 'Log In to Connect & Share'}
+            </button>
+          </div>
+          <div class="hero-art">${HERO_SVG}</div>
+        </section>
+        <h2>Explore Skills</h2>
+        <div class="filter-bar">
+          <input class="input" type="search" value="${state.q}" oninput="state.q=this.value;render()" placeholder="Search skills..." />
+          <select class="select" onchange="state.cat=this.value;render()">${cats.map((c) => `<option ${state.cat === c ? 'selected' : ''}>${c}</option>`).join('')}</select>
+          <select class="select" onchange="state.lvl=this.value;render()">${['All', 'Beginner', 'Intermediate', 'Advanced'].map((l) => `<option ${state.lvl === l ? 'selected' : ''}>${l}</option>`).join('')}</select>
+        </div>
+        <div class="grid">
+          ${list.map((s) => `
+            <article class="card">
+              ${getThumb(s.category)}
+              <div><span class="badge badge-amber">${s.category}</span> <span class="badge badge-teal">${s.level}</span></div>
+              <h3 style="margin:0;">${s.title}</h3>
+              <p class="muted" style="margin:0;flex:1;">${s.desc}</p>
+              <div style="display:flex;justify-content:space-between;align-items:center;padding-top:10px;border-top:1px solid var(--border);">
+                <div style="display:flex;align-items:center;gap:8px;">
+                  <span class="avatar-dot">${s.owner[0]}</span>
+                  <div><div style="font-size:0.84rem;font-weight:600;">${s.owner.split(' ')[0]}</div><div class="muted" style="font-size:0.75rem;">${s.dept} · ★ ${s.rating}</div></div>
+                </div>
+                <button class="btn btn-primary" style="padding:6px 12px;font-size:0.82rem;" onclick="${state.user ? "sendReq('" + s.owner + "','" + s.title + "')" : "openAuth('login')"}">
+                  ${state.user ? 'Connect' : 'Log in to connect'}
+                </button>
+              </div>
+            </article>
+          `).join('')}
+        </div>`;
+    }
+
+    function sendReq(partner, skill) {
+      state.requests.unshift({
+        id: 'r-' + Date.now(), partner, contact: '@' + partner.toLowerCase().replace(/\s+/g, ''),
+        skill, status: 'pending', direction: 'outgoing', iShared: false, partnerShared: false, messages: [], review: null
+      });
+      notify('Connection request sent to ' + partner + '!');
+    }
+
+    function renderDashboard() {
+      const pending = state.requests.filter((r) => r.status === 'pending').length;
+      const active = state.requests.filter((r) => r.status === 'accepted').length;
+      const completed = state.requests.filter((r) => r.status === 'completed').length;
+      const matches = getMatches();
+      return `
+        <section class="hero-card">
+          <div>
+            <span class="badge badge-amber">${state.user.department || 'Community Member'}</span>
+            <h1 style="margin:10px 0;">Welcome, ${state.user.name}! Ready to learn something new?</h1>
+            <p class="muted">Track your learning progress, connect with matching mentors, and share your skills.</p>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;">
+              <button class="btn btn-primary" onclick="navigate('partners')">Explore & Match Partners</button>
+              <button class="btn btn-secondary" onclick="navigate('my-skills')">Manage Profile & Skills</button>
+            </div>
+          </div>
+          <div class="hero-art">${HERO_SVG}</div>
+        </section>
+        <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(175px,1fr));margin-bottom:28px;">
+          <div class="card"><span class="badge badge-amber">Shared</span><strong style="font-size:1.6rem;">${state.mySkills.length}</strong><span class="muted">Total Skills Shared</span></div>
+          <div class="card"><span class="badge badge-teal">Learned</span><strong style="font-size:1.6rem;">${completed}</strong><span class="muted">Total Skills Learned</span></div>
+          <div class="card"><span class="badge badge-teal">Active</span><strong style="font-size:1.6rem;">${active}</strong><span class="muted">Active Connections</span></div>
+          <div class="card"><span class="badge badge-amber">Inbox</span><strong style="font-size:1.6rem;">${pending}</strong><span class="muted">Pending Requests</span></div>
+          <div class="card"><span class="badge">Done</span><strong style="font-size:1.6rem;">${completed}</strong><span class="muted">Completed Exchanges</span></div>
+        </div>
+        <h2>Recommended Skill Matches for You</h2>
+        <div class="grid">
+          ${(matches.length ? matches : state.skills.slice(0, 3)).map((s) => `
+            <article class="card">
+              <span class="badge badge-teal">Matches your wishlist</span>
+              <h3 style="margin:0;">${s.title}</h3>
+              <p class="muted" style="margin:0;">With ${s.owner} (${s.dept}) · ★ ${s.rating}</p>
+              <button class="btn btn-primary" onclick="sendReq('${s.owner}','${s.title}')">Connect</button>
+            </article>
+          `).join('')}
+        </div>`;
+    }
+
+    function renderPartners() {
+      const list = state.skills.filter((s) =>
+        (!state.pq || s.title.toLowerCase().includes(state.pq.toLowerCase()) || s.owner.toLowerCase().includes(state.pq.toLowerCase())) &&
+        (state.pCat === 'All' || s.category === state.pCat) &&
+        (state.pLvl === 'All' || s.level === state.pLvl)
+      );
+      return `
+        <h1>Explore Skills & Matching Partners</h1>
+        <div class="filter-bar">
+          <input class="input" type="search" value="${state.pq}" oninput="state.pq=this.value;render()" placeholder="Search skills or partners..." />
+          <select class="select" onchange="state.pCat=this.value;render()">${['All', 'Design', 'Technology', 'Languages', 'Music'].map((c) => `<option ${state.pCat === c ? 'selected' : ''}>${c}</option>`).join('')}</select>
+          <select class="select" onchange="state.pLvl=this.value;render()">${['All', 'Beginner', 'Intermediate', 'Advanced'].map((l) => `<option ${state.pLvl === l ? 'selected' : ''}>${l}</option>`).join('')}</select>
+        </div>
+        <div class="grid">
+          ${(list.length ? list : state.skills.slice(0, 2)).map((s) => `
+            <article class="card">
+              ${getThumb(s.category)}
+              <div><span class="badge badge-amber">${s.category}</span> <span class="badge badge-teal">${s.level}</span></div>
+              <h3 style="margin:0;">${s.title}</h3>
+              <p class="muted" style="margin:0;">${s.desc}</p>
+              <div class="muted" style="font-size:0.84rem;">${s.owner} · ${s.dept} · ★ ${s.rating}</div>
+              <button class="btn btn-primary" onclick="sendReq('${s.owner}','${s.title}')">Connect</button>
+            </article>
+          `).join('')}
+        </div>`;
+    }
+
+    function saveMySkill(e) {
+      e.preventDefault();
+      const title = document.getElementById('ms-title').value.trim();
+      const category = document.getElementById('ms-cat').value;
+      const level = document.getElementById('ms-lvl').value;
+      const desc = document.getElementById('ms-desc').value.trim();
+      if (!title || !desc) return;
+      if (state.editingSkillId) {
+        const s = state.mySkills.find((x) => x.id === state.editingSkillId);
+        if (s) { s.title = title; s.category = category; s.level = level; s.desc = desc; }
+        state.editingSkillId = null;
+        notify('Skill updated!');
+      } else {
+        state.mySkills.unshift({ id: 'ms-' + Date.now(), title, category, level, desc });
+        notify('Added to Skills I Can Teach!');
+      }
+    }
+
+    function addWanted(e) {
+      e.preventDefault();
+      const val = document.getElementById('wanted-input').value.trim();
+      if (!val) return;
+      if (!state.wantedSkills.includes(val)) state.wantedSkills.push(val);
+      document.getElementById('wanted-input').value = '';
+      notify('Added to Skills I Want to Learn!');
+    }
+
+    function saveProfile(e) {
+      e.preventDefault();
+      state.user.name = document.getElementById('prof-name').value.trim() || state.user.name;
+      state.user.department = document.getElementById('prof-dept').value.trim();
+      state.user.photoUrl = document.getElementById('prof-photo').value.trim();
+      state.user.interests = document.getElementById('prof-int').value.split(',').map((x) => x.trim()).filter(Boolean);
+      notify('Profile updated!');
+    }
+
+    function renderMySkills() {
+      const edit = state.mySkills.find((x) => x.id === state.editingSkillId);
+      return `
+        <h1>My Profile & Skill Management</h1>
+        <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(310px,1fr));margin-bottom:28px;">
+          <form class="card" onsubmit="saveMySkill(event)">
+            <h2 style="margin:0;">${edit ? 'Edit Skill' : 'Add to "Skills I Can Teach"'}</h2>
+            <input id="ms-title" class="input" required value="${edit ? edit.title : ''}" placeholder="Skill name" />
+            <div style="display:flex;gap:8px;">
+              <select id="ms-cat" class="select">${['Technology', 'Design', 'Languages', 'Music'].map((c) => `<option ${edit?.category === c ? 'selected' : ''}>${c}</option>`).join('')}</select>
+              <select id="ms-lvl" class="select">${['Beginner', 'Intermediate', 'Advanced'].map((l) => `<option ${edit?.level === l ? 'selected' : ''}>${l}</option>`).join('')}</select>
+            </div>
+            <textarea id="ms-desc" class="textarea" rows="3" required placeholder="Description...">${edit ? edit.desc : ''}</textarea>
+            <button class="btn btn-primary" type="submit">${edit ? 'Save Changes' : 'Publish Skill'}</button>
+          </form>
+          <form class="card" onsubmit="saveProfile(event)">
+            <h2 style="margin:0;">My Profile</h2>
+            <input id="prof-name" class="input" required value="${state.user.name}" placeholder="Name" />
+            <input id="prof-dept" class="input" value="${state.user.department || ''}" placeholder="Department" />
+            <input id="prof-photo" class="input" type="url" value="${state.user.photoUrl || ''}" placeholder="Profile photo URL (optional)" />
+            <input id="prof-int" class="input" value="${(state.user.interests || []).join(', ')}" placeholder="Interests (comma-separated)" />
+            <button class="btn btn-secondary" type="submit">Save Profile</button>
+          </form>
+        </div>
+        <h2>Skills I Can Teach (${state.mySkills.length})</h2>
+        <div class="grid" style="margin-bottom:28px;">
+          ${state.mySkills.map((s) => `
+            <article class="card">
+              <div><span class="badge badge-amber">${s.category}</span> <span class="badge badge-teal">${s.level}</span></div>
+              <h3 style="margin:0;">${s.title}</h3>
+              <p class="muted" style="margin:0;">${s.desc}</p>
+              <div style="display:flex;gap:8px;">
+                <button class="btn btn-outline" onclick="state.editingSkillId='${s.id}';render()">Edit</button>
+                <button class="btn btn-danger" onclick="state.mySkills=state.mySkills.filter(x=>x.id!=='${s.id}');saveState();render()">Delete</button>
+              </div>
+            </article>
+          `).join('')}
+        </div>
+        <h2>Skills I Want to Learn (${state.wantedSkills.length})</h2>
+        <div class="card">
+          <form onsubmit="addWanted(event)" style="display:flex;gap:10px;flex-wrap:wrap;">
+            <input id="wanted-input" class="input" style="flex:1 1 220px;" placeholder="Add skill you want to learn..." />
+            <button class="btn btn-primary" type="submit">Add</button>
+          </form>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            ${state.wantedSkills.map((w) => `<span class="badge badge-teal">${w} <button style="background:none;border:none;cursor:pointer;font-weight:700;color:inherit;" onclick="state.wantedSkills=state.wantedSkills.filter(x=>x!=='${w}');saveState();render()">×</button></span>`).join('')}
+          </div>
+        </div>`;
+    }
+
+    function updateReqStatus(id, status) {
+      const r = state.requests.find((x) => x.id === id);
+      if (r) {
+        r.status = status;
+        if (status === 'accepted') state.activeReqId = id;
+        notify('Request marked ' + status + '!');
+      }
+    }
+
+    function sendMsg(e) {
+      e.preventDefault();
+      const input = document.getElementById('chat-msg');
+      const text = input.value.trim();
+      if (!text) return;
+      const r = state.requests.find((x) => x.id === state.activeReqId);
+      if (r) { r.messages.push({ mine: true, sender: state.user.name, text }); input.value = ''; saveState(); render(); }
+    }
+
+    function submitReview(e, reqId) {
+      e.preventDefault();
+      const r = state.requests.find((x) => x.id === reqId);
+      const rating = Number(document.getElementById('rev-stars').value);
+      const comment = document.getElementById('rev-text').value.trim();
+      if (r && comment) {
+        r.review = { rating, comment };
+        state.reviews.unshift({ partner: r.partner, from: state.user.name, rating, comment });
+        notify('Thank you! Rating and review submitted.');
+      }
+    }
+
+    function renderMessages() {
+      const active = state.requests.find((r) => r.id === state.activeReqId);
+      return `
+        <h1>Connection Requests, Chat & Reviews</h1>
+        <div class="chat-layout">
+          <div style="display:flex;flex-direction:column;gap:10px;">
+            ${state.requests.map((r) => `
+              <div class="card" style="border-color:${r.id === state.activeReqId ? 'var(--primary)' : 'var(--border)'};">
+                <div style="display:flex;justify-content:space-between;"><strong>${r.partner}</strong><span class="badge badge-teal">${r.status}</span></div>
+                <span class="muted" style="font-size:0.84rem;">${r.skill}</span>
+                ${r.status === 'pending' && r.direction === 'incoming'
+                  ? `<div style="display:flex;gap:8px;"><button class="btn btn-secondary" onclick="updateReqStatus('${r.id}','accepted')">Accept</button><button class="btn btn-outline" onclick="updateReqStatus('${r.id}','declined')">Reject</button></div>`
+                  : ['accepted', 'completed'].includes(r.status)
+                    ? `<button class="btn btn-outline" onclick="state.activeReqId='${r.id}';render()">Open Chat</button>`
+                    : ''}
+              </div>
+            `).join('')}
+          </div>
+          <div class="card" style="min-height:340px;justify-content:space-between;">
+            ${!active || !['accepted', 'completed'].includes(active.status)
+              ? '<p class="muted">Select an accepted connection to chat.</p>'
+              : `<div>
+                  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;padding-bottom:10px;border-bottom:1px solid var(--border);margin-bottom:10px;">
+                    <strong>${active.partner} — ${active.skill}</strong>
+                    <div style="display:flex;gap:8px;">
+                      ${active.status === 'accepted' ? `<button class="btn btn-secondary" style="padding:5px 10px;font-size:0.8rem;" onclick="updateReqStatus('${active.id}','completed')">Mark Completed</button>` : ''}
+                      <button class="btn btn-outline" style="padding:5px 10px;font-size:0.8rem;" onclick="const r=state.requests.find(x=>x.id==='${active.id}');r.iShared=!r.iShared;saveState();render()">${active.iShared ? 'Contact Shared' : 'Share Contact'}</button>
+                    </div>
+                  </div>
+                  ${active.partnerShared ? `<div class="badge badge-amber" style="margin-bottom:10px;">Partner contact: ${active.contact}</div>` : ''}
+                  <div style="display:flex;flex-direction:column;gap:8px;">
+                    ${active.messages.map((m) => `<div class="chat-bubble ${m.mine ? 'chat-mine' : 'chat-theirs'}"><strong>${m.sender}:</strong> ${m.text}</div>`).join('')}
+                  </div>
+                </div>
+                <div>
+                  <form onsubmit="sendMsg(event)" style="display:flex;gap:8px;margin-top:12px;">
+                    <input id="chat-msg" class="input" placeholder="Write a message..." />
+                    <button class="btn btn-primary" type="submit">Send</button>
+                  </form>
+                  ${active.status === 'completed' ? `
+                    <form onsubmit="submitReview(event,'${active.id}')" style="margin-top:14px;padding-top:12px;border-top:1px solid var(--border);display:flex;gap:8px;flex-wrap:wrap;">
+                      <select id="rev-stars" class="select" style="max-width:130px;">${[5,4,3,2,1].map(n => `<option value="${n}">${'★'.repeat(n)} (${n})</option>`).join('')}</select>
+                      <input id="rev-text" class="input" style="flex:1 1 180px;" required placeholder="Rate & review this completed exchange..." />
+                      <button class="btn btn-primary" type="submit">Submit Review</button>
+                    </form>
+                  ` : ''}
+                </div>`}
+          </div>
+        </div>`;
+    }
+
+    function render() {
+      applyTheme();
+      renderNav();
+      const toast = state.toast ? `<div class="toast">${state.toast}</div>` : '';
+      let content = '';
+      if (state.view === 'public') content = renderPublic();
+      else if (state.view === 'dashboard') content = renderDashboard();
+      else if (state.view === 'partners') content = renderPartners();
+      else if (state.view === 'my-skills') content = renderMySkills();
+      else if (state.view === 'messages') content = renderMessages();
+      document.getElementById('app').innerHTML = toast + content;
+    }
+
+    render();
+  </script>
+</body>
+</html>
